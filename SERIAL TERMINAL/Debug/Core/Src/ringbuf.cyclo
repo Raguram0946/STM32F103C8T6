@@ -1,0 +1,3 @@
+../Core/Src/ringbuf.c:17:9:UART_Available	1
+../Core/Src/ringbuf.c:22:9:UART_Read	1
+../Core/Src/ringbuf.c:31:6:UART_Flush	1
