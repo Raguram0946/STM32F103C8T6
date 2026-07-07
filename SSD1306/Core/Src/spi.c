@@ -4,74 +4,79 @@
 void spi_init(void)
 {
 
-    /*
-       Enable clocks
+    // Enable GPIOA clock
 
-       GPIOA
-       SPI1
-    */
+    RCC->APB2ENR |= (1<<2);
 
 
-    RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;
+    // Enable SPI1 clock
 
-    RCC->APB2ENR |= RCC_APB2ENR_SPI1EN;
+    RCC->APB2ENR |= (1<<12);
 
 
 
     /*
-       PA5 SCK
-       PA7 MOSI
-
-       Alternate function push pull
+       PA5 = SCK
+       PA7 = MOSI
     */
 
 
-    GPIOA->CRL &= ~(0xF << 20);
-    GPIOA->CRL |=  (0xB << 20);
+    // PA5
 
+    GPIOA->CRL &= ~(0xF<<20);
 
-    GPIOA->CRL &= ~(0xF << 28);
-    GPIOA->CRL |=  (0xB << 28);
-
-
+    GPIOA->CRL |= (0xB<<20);
 
 
 
+    // PA7
+
+    GPIOA->CRL &= ~(0xF<<28);
+
+    GPIOA->CRL |= (0xB<<28);
+
+
+
+    // Reset SPI configuration
 
     SPI1->CR1 = 0;
 
 
-    SPI1->CR1 |= SPI_CR1_MSTR;
+
+    // Master mode
+
+    SPI1->CR1 |= (1<<2);
 
 
-    // baudrate /16
 
-    SPI1->CR1 |= SPI_CR1_BR_1;
+    // Baud rate /16
+
+    SPI1->CR1 |= (1<<4);
 
 
 
     // Enable SPI
 
-    SPI1->CR1 |= SPI_CR1_SPE;
+    SPI1->CR1 |= (1<<6);
 
 }
 
 
 
-void spi_write(uint8_t data)
+void spi_write(unsigned char data)
 {
 
-    while(!(SPI1->SR & SPI_SR_TXE));
+    while(!(SPI1->SR & (1<<1)));   // TXE
 
 
     SPI1->DR = data;
 
 
-    while(!(SPI1->SR & SPI_SR_RXNE));
+    while(!(SPI1->SR & (1<<0)));   // RXNE
 
 
-    volatile uint8_t temp;
+    unsigned char dummy;
 
-    temp = SPI1->DR;
+    dummy = SPI1->DR;
 
 }
