@@ -1,0 +1,3 @@
+../Core/Src/gpio.c:4:6:gpio_init	4	static
+../Core/Src/gpio.c:25:6:cs_low	4	static
+../Core/Src/gpio.c:32:6:cs_high	4	static
