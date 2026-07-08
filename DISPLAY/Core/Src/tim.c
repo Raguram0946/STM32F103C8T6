@@ -2,74 +2,206 @@
 
 
 
-volatile uint8_t tim2_done = 0;
-volatile uint8_t tim3_done = 0;
-volatile uint8_t tim4_done = 0;
+static TIM_Handle timers[] =
+{
+
+    [TIMER2] =
+    {
+        .instance = TIM2,
+        .done = 0,
+        .active = 0,
+        .callback = 0
+    },
+
+
+    [TIMER3] =
+    {
+        .instance = TIM3,
+        .done = 0,
+        .active = 0,
+        .callback = 0
+    },
+
+
+    [TIMER4] =
+    {
+        .instance = TIM4,
+        .done = 0,
+        .active = 0,
+        .callback = 0
+    }
+
+};
 
 
 
-static TIM_TypeDef* GetTimer(Timer_Select timer)
+
+static void Enable_Timer_Clock(Timer_Select timer)
 {
 
     if(timer == TIMER2)
-        return TIM2;
+        RCC_APB1ENR |= (1<<0);
+
 
     else if(timer == TIMER3)
-        return TIM3;
+        RCC_APB1ENR |= (1<<1);
+
 
     else
-        return TIM4;
+        RCC_APB1ENR |= (1<<2);
 
 }
 
 
 
-void TIM_Start(Timer_Select timer,uint32_t ms)
+
+
+void TIM_Init(Timer_Select timer)
 {
 
-    TIM_TypeDef *TIMx = GetTimer(timer);
+    Enable_Timer_Clock(timer);
+
+
+    TIM_Handle *t = &timers[timer];
+
+
+    t->instance->PSC = 7199;
+
+
+    t->instance->CNT = 0;
+
+
+    t->instance->CR1 &= ~(1<<0);
+
+
+
+    // Update interrupt enable
+
+    t->instance->DIER |= (1<<0);
+
+
+
+    // clear flag
+
+    t->instance->SR &= ~(1<<0);
+
+
+
+    // NVIC enable
+
+    if(timer == TIMER2)
+        NVIC_ISER0 |= (1<<28);
+
+
+    else if(timer == TIMER3)
+        NVIC_ISER0 |= (1<<29);
+
+
+    else
+        NVIC_ISER0 |= (1<<30);
+
+}
+
+
+
+
+void TIM_Start(Timer_Select timer,
+               uint32_t ms,
+               TIM_Callback cb)
+{
+
+    TIM_Handle *t = &timers[timer];
+
+
+    t->done = 0;
+
+    t->active = 1;
+
+    t->callback = cb;
+
 
 
     /*
-        1ms timer tick
+        Timer tick:
 
-        PSC = 7199
-        ARR = ms-1
+        72MHz / 7200
+
+        =10kHz
+
+        100us/count
+
+        1ms = 10 counts
 
     */
 
 
-    TIMx->CNT = 0;
-
-    TIMx->ARR = ms-1;
+    t->instance->ARR = (ms*10)-1;
 
 
-    TIMx->SR &= ~(1<<0);
+    t->instance->CNT = 0;
 
 
-    TIMx->DIER |= (1<<0);
+    t->instance->SR &= ~(1<<0);
 
 
-    TIMx->CR1 |= (1<<0);
+    t->instance->CR1 |= (1<<0);
 
 }
+
+
 
 
 
 uint8_t TIM_Done(Timer_Select timer)
 {
 
-    if(timer == TIMER2)
-        return tim2_done;
-
-
-    if(timer == TIMER3)
-        return tim3_done;
-
-
-    return tim4_done;
+    return timers[timer].done;
 
 }
+
+
+
+
+void TIM_Clear(Timer_Select timer)
+{
+
+    timers[timer].done = 0;
+
+}
+
+
+
+
+
+
+static void TIM_Process(Timer_Select timer)
+{
+
+    TIM_Handle *t=&timers[timer];
+
+
+    t->instance->SR &= ~(1<<0);
+
+
+    t->instance->CR1 &= ~(1<<0);
+
+
+    t->active=0;
+
+
+    t->done=1;
+
+
+
+    if(t->callback)
+    {
+        t->callback();
+    }
+
+}
+
+
+
 
 
 
@@ -78,14 +210,7 @@ void TIM2_IRQHandler(void)
 
     if(TIM2->SR & (1<<0))
     {
-
-        TIM2->SR &= ~(1<<0);
-
-        TIM2->CR1 &= ~(1<<0);
-
-
-        tim2_done = 1;
-
+        TIM_Process(TIMER2);
     }
 
 }
@@ -97,14 +222,7 @@ void TIM3_IRQHandler(void)
 
     if(TIM3->SR & (1<<0))
     {
-
-        TIM3->SR &= ~(1<<0);
-
-        TIM3->CR1 &= ~(1<<0);
-
-
-        tim3_done = 1;
-
+        TIM_Process(TIMER3);
     }
 
 }
@@ -116,14 +234,7 @@ void TIM4_IRQHandler(void)
 
     if(TIM4->SR & (1<<0))
     {
-
-        TIM4->SR &= ~(1<<0);
-
-        TIM4->CR1 &= ~(1<<0);
-
-
-        tim4_done = 1;
-
+        TIM_Process(TIMER4);
     }
 
 }
