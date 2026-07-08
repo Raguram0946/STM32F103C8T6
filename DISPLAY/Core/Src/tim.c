@@ -1,6 +1,15 @@
 #include "tim.h"
+#include "stddef.h"
 
+/* RCC Base */
+#define RCC_BASE        0x40021000
 
+/* RCC Registers */
+#define RCC_APB2ENR     (*(volatile uint32_t *)(RCC_BASE + 0x18))
+#define RCC_APB1ENR     (*(volatile uint32_t *)(RCC_BASE + 0x1C))
+
+/* NVIC */
+#define NVIC_ISER0      (*(volatile uint32_t *)0xE000E100)
 
 static TIM_Handle timers[] =
 {
@@ -10,7 +19,7 @@ static TIM_Handle timers[] =
         .instance = TIM2,
         .done = 0,
         .active = 0,
-        .callback = 0
+        .callback = NULL
     },
 
 
@@ -19,7 +28,7 @@ static TIM_Handle timers[] =
         .instance = TIM3,
         .done = 0,
         .active = 0,
-        .callback = 0
+        .callback = NULL
     },
 
 
@@ -28,7 +37,7 @@ static TIM_Handle timers[] =
         .instance = TIM4,
         .done = 0,
         .active = 0,
-        .callback = 0
+        .callback = NULL
     }
 
 };
@@ -65,7 +74,7 @@ void TIM_Init(Timer_Select timer)
     TIM_Handle *t = &timers[timer];
 
 
-    t->instance->PSC = 7199;
+    t->instance->PSC = 7999;
 
 
     t->instance->CNT = 0;
@@ -111,7 +120,7 @@ void TIM_Start(Timer_Select timer,
 {
 
     TIM_Handle *t = &timers[timer];
-
+    TIM_Init(timer);
 
     t->done = 0;
 
@@ -135,7 +144,7 @@ void TIM_Start(Timer_Select timer,
     */
 
 
-    t->instance->ARR = (ms*10)-1;
+    t->instance->ARR = ms-1;
 
 
     t->instance->CNT = 0;
