@@ -1,8 +1,7 @@
-#ifndef TIM_H_
-#define TIM_H_
+#ifndef TIM_H
+#define TIM_H
 
-#include "stm32f103xb.h"
-#include <stdint.h>
+#include "stm32f103_regs.h"
 
 
 typedef enum
@@ -17,12 +16,9 @@ typedef enum
 
 void TIM_Init(Timer_Select timer);
 
-uint32_t TIM_GetTick(void);
+void TIM_Start(Timer_Select timer, uint32_t ms);
 
-void TIM_Delay_ms(uint32_t delay);
-
-
-uint8_t TIM_Expired(uint32_t start, uint32_t delay);
+uint8_t TIM_Done(Timer_Select timer);
 
 
 
