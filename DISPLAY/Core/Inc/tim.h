@@ -1,7 +1,7 @@
 #ifndef TIM_H
 #define TIM_H
 
-#include "stm32f103_regs.h"
+#include "stm32f1xx.h"
 #include <stdint.h>
 
 
