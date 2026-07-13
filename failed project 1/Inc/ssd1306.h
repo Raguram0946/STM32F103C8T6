@@ -91,3 +91,11 @@ void OLED_DrawBitmap(uint8_t x,
                      const uint8_t *bmp);
 
 #endif
+SSD1306_Clear();
+
+void  SSD1306_SetCursor(uint8_t x, uint8_t y);
+void  SSD1306_WriteString(const char *str);
+
+void SSD1306_WriteChar(char ch);
+void SSD1306_DrawLine(uint8_t x1, uint8_t y1,
+        uint8_t x2, uint8_t y2);

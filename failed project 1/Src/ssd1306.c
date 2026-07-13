@@ -4,6 +4,8 @@
 
 #include <spi.h>
 #include "ssd1306.h"
+#include "font.h"
+#include "stdlib.h"
 
 #define GPIOA_CRL      (*(volatile uint32_t *)0x40010800)
 #define GPIOA_CRH      (*(volatile uint32_t *)0x40010804)
@@ -288,5 +290,112 @@ void OLED_FillRect(uint8_t x,
     for(i = 0; i < h; i++)
     {
         OLED_DrawHLine(x, y + i, w, 1);
+    }
+}
+/*=========================================================
+    Compatibility Functions
+=========================================================*/
+
+static uint8_t CursorX = 0;
+static uint8_t CursorY = 0;
+
+void SSD1306_Clear(void)
+{
+    OLED_Clear();
+}
+
+void SSD1306_UpdateScreen(void)
+{
+    OLED_Update();
+}
+
+void SSD1306_SetCursor(uint8_t x, uint8_t y)
+{
+    CursorX = x;
+    CursorY = y;
+}
+
+void SSD1306_DrawLine(uint8_t x1, uint8_t y1,
+                      uint8_t x2, uint8_t y2)
+{
+    int dx = abs(x2 - x1);
+    int sx = x1 < x2 ? 1 : -1;
+
+    int dy = -abs(y2 - y1);
+    int sy = y1 < y2 ? 1 : -1;
+
+    int err = dx + dy;
+
+    while (1)
+    {
+        OLED_DrawPixel(x1, y1, 1);
+
+        if (x1 == x2 && y1 == y2)
+            break;
+
+        int e2 = 2 * err;
+
+        if (e2 >= dy)
+        {
+            err += dy;
+            x1 += sx;
+        }
+
+        if (e2 <= dx)
+        {
+            err += dx;
+            y1 += sy;
+        }
+    }
+}
+
+void SSD1306_WriteChar(char ch)
+{
+    uint8_t i, j;
+    uint8_t index;
+
+    /* Numbers 0-9 */
+    if(ch >= '0' && ch <= '9')
+    {
+        index = ch - '0';
+    }
+    /* Uppercase A-Z */
+    else if(ch >= 'A' && ch <= 'Z')
+    {
+        index = 10 + (ch - 'A');
+    }
+    else
+    {
+        /* Unsupported character: draw blank */
+        CursorX += 6;
+        return;
+    }
+
+    for(i = 0; i < 5; i++)
+    {
+        uint8_t line = Font5x7[index][i];
+
+        for(j = 0; j < 7; j++)
+        {
+            if(line & (1 << j))
+                OLED_DrawPixel(CursorX + i, CursorY + j, 1);
+            else
+                OLED_DrawPixel(CursorX + i, CursorY + j, 0);
+        }
+    }
+
+    /* One blank column between characters */
+    for(j = 0; j < 7; j++)
+    {
+        OLED_DrawPixel(CursorX + 5, CursorY + j, 0);
+    }
+
+    CursorX += 6;
+}
+void SSD1306_WriteString(const char *str)
+{
+    while(*str)
+    {
+        SSD1306_WriteChar(*str++);
     }
 }
