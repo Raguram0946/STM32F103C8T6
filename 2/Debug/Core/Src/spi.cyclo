@@ -1,0 +1,2 @@
+../Core/Src/spi.c:8:6:SPI_Init	1
+../Core/Src/spi.c:44:6:SPI_Write	4
