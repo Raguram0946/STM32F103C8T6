@@ -7,6 +7,7 @@
 #include<ssd1306.h>
 #include<gpio.h>
 #include<font.h>
+#include<spi.h>
 
 uint8_t OLED_Buffer[1024];
 
