@@ -1,0 +1,9 @@
+../Core/Src/menu.c:46:6:Menu_Init	4	static
+../Core/Src/menu.c:56:6:Menu_Draw	24	static
+../Core/Src/menu.c:96:6:Menu_Up	4	static
+../Core/Src/menu.c:111:6:Menu_Down	4	static
+../Core/Src/menu.c:126:6:Menu_Select	8	static
+../Core/Src/menu.c:135:13:UART_Menu	8	static
+../Core/Src/menu.c:144:13:GPIO_Menu	8	static
+../Core/Src/menu.c:153:13:I2C_Menu	8	static
+../Core/Src/menu.c:162:13:SPI_Menu	8	static
