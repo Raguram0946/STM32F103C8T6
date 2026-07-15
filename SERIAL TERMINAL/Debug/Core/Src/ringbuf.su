@@ -1,3 +1,0 @@
-../Core/Src/ringbuf.c:17:9:UART_Available	4	static
-../Core/Src/ringbuf.c:22:9:UART_Read	16	static
-../Core/Src/ringbuf.c:31:6:UART_Flush	4	static

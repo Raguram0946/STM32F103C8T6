@@ -1,5 +1,0 @@
-../Drivers/CMSIS/Include/core_cm3.h:1511:22:__NVIC_EnableIRQ	2
-../Core/Src/usart.c:12:6:USART1_Init	1
-../Core/Src/usart.c:36:6:USART1_SendChar	2
-../Core/Src/usart.c:43:6:USART1_SendString	2
-../Core/Src/usart.c:51:6:USART1_IRQHandler	3
