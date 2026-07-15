@@ -8,7 +8,7 @@
 #ifndef INC_TERMINAL_H_
 #define INC_TERMINAL_H_
 
-#define terminl_rol 8
+#define terminal_row 8
 #define terminal_col 21
 void  terminal_init(void);
 void terminal_putchar(char c);

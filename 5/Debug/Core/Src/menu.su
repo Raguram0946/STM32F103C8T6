@@ -1,0 +1,5 @@
+../Core/Src/menu.c:30:6:Menu_Init	4	static
+../Core/Src/menu.c:35:6:Menu_Up	4	static
+../Core/Src/menu.c:43:6:Menu_Down	4	static
+../Core/Src/menu.c:51:10:Menu_GetBaud	4	static
+../Core/Src/menu.c:56:6:Menu_Draw	16	static

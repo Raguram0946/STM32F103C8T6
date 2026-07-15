@@ -18,17 +18,17 @@ int main(void)
     {
         Menu_Draw();
 
-        if(Button_Up())
+        if(Button_GetEvent(BUTTON_UP))
         {
             Menu_Up();
         }
 
-        if(Button_Down())
+        if(Button_GetEvent(BUTTON_DOWN))
         {
             Menu_Down();
         }
 
-        if(Button_Ok())
+        if(Button_GetEvent(BUTTON_OK))
         {
             break;
         }
@@ -42,13 +42,13 @@ int main(void)
 
     /* ---------- Terminal ---------- */
 
-    Terminal_Init();
+    terminal_init();
 
     while(1)
     {
-        Terminal_Task();
+        terminal_task();
 
-        Terminal_Render();
+        terminal_render();
 
         OLED_Update();
     }
