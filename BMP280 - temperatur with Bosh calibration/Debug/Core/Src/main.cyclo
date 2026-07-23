@@ -1,0 +1,16 @@
+../Core/Src/main.c:34:6:GPIOB_INIT	1
+../Core/Src/main.c:40:6:I2C_INIT	1
+../Core/Src/main.c:51:6:I2C_START	2
+../Core/Src/main.c:56:6:I2C_STOP	1
+../Core/Src/main.c:59:6:I2C_SENDADD	3
+../Core/Src/main.c:80:6:I2C_WRITEBYTE	2
+../Core/Src/main.c:84:9:I2C_READBYTE	2
+../Core/Src/main.c:88:6:I2C_CLEAR	1
+../Core/Src/main.c:92:9:I2C_READREG	4
+../Core/Src/main.c:129:6:I2C_WRITEREG	3
+../Core/Src/main.c:172:17:Read16	1
+../Core/Src/main.c:180:16:ReadS16	1
+../Core/Src/main.c:184:6:BMP280_Init	1
+../Core/Src/main.c:196:16:ReadRawTemp	1
+../Core/Src/main.c:208:7:BMP280_ReadTemperature	1
+../Core/Src/main.c:234:5:main	1
