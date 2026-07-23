@@ -1,0 +1,737 @@
+
+adc.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   0000010c  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000328  0800010c  0800010c  0000110c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  08000434  08000434  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  08000434  08000434  00002004  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  08000434  08000434  00002004  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  08000434  08000434  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08000434  08000434  00001434  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  08000438  08000438  00001438  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000004  20000000  0800043c  00002000  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          00000020  20000004  08000440  00002004  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000604  20000024  08000440  00002024  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000029  00000000  00000000  00002004  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   00000cf1  00000000  00000000  0000202d  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 00000515  00000000  00000000  00002d1e  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 000001c8  00000000  00000000  00003238  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 0000013f  00000000  00000000  00003400  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  000014ca  00000000  00000000  0000353f  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   00001d6c  00000000  00000000  00004a09  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    0007b54f  00000000  00000000  00006775  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  00081cc4  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  00000560  00000000  00000000  00081d08  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 0000005c  00000000  00000000  00082268  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+0800010c <__do_global_dtors_aux>:
+ 800010c:	b510      	push	{r4, lr}
+ 800010e:	4c05      	ldr	r4, [pc, #20]	@ (8000124 <__do_global_dtors_aux+0x18>)
+ 8000110:	7823      	ldrb	r3, [r4, #0]
+ 8000112:	b933      	cbnz	r3, 8000122 <__do_global_dtors_aux+0x16>
+ 8000114:	4b04      	ldr	r3, [pc, #16]	@ (8000128 <__do_global_dtors_aux+0x1c>)
+ 8000116:	b113      	cbz	r3, 800011e <__do_global_dtors_aux+0x12>
+ 8000118:	4804      	ldr	r0, [pc, #16]	@ (800012c <__do_global_dtors_aux+0x20>)
+ 800011a:	f3af 8000 	nop.w
+ 800011e:	2301      	movs	r3, #1
+ 8000120:	7023      	strb	r3, [r4, #0]
+ 8000122:	bd10      	pop	{r4, pc}
+ 8000124:	20000004 	.word	0x20000004
+ 8000128:	00000000 	.word	0x00000000
+ 800012c:	0800041c 	.word	0x0800041c
+
+08000130 <frame_dummy>:
+ 8000130:	b508      	push	{r3, lr}
+ 8000132:	4b03      	ldr	r3, [pc, #12]	@ (8000140 <frame_dummy+0x10>)
+ 8000134:	b11b      	cbz	r3, 800013e <frame_dummy+0xe>
+ 8000136:	4903      	ldr	r1, [pc, #12]	@ (8000144 <frame_dummy+0x14>)
+ 8000138:	4803      	ldr	r0, [pc, #12]	@ (8000148 <frame_dummy+0x18>)
+ 800013a:	f3af 8000 	nop.w
+ 800013e:	bd08      	pop	{r3, pc}
+ 8000140:	00000000 	.word	0x00000000
+ 8000144:	20000008 	.word	0x20000008
+ 8000148:	0800041c 	.word	0x0800041c
+
+0800014c <GPIO_INITCLK>:
+/*----------------------------------------------------------
+    Enable GPIO Clock
+----------------------------------------------------------*/
+
+static void GPIO_INITCLK(GPIO_TYPEDEF *port)
+{
+ 800014c:	b480      	push	{r7}
+ 800014e:	b083      	sub	sp, #12
+ 8000150:	af00      	add	r7, sp, #0
+ 8000152:	6078      	str	r0, [r7, #4]
+    if(port == GPIOA)
+ 8000154:	687b      	ldr	r3, [r7, #4]
+ 8000156:	4a12      	ldr	r2, [pc, #72]	@ (80001a0 <GPIO_INITCLK+0x54>)
+ 8000158:	4293      	cmp	r3, r2
+ 800015a:	d106      	bne.n	800016a <GPIO_INITCLK+0x1e>
+    {
+        APB2ENR |= (1 << 2);
+ 800015c:	4b11      	ldr	r3, [pc, #68]	@ (80001a4 <GPIO_INITCLK+0x58>)
+ 800015e:	681b      	ldr	r3, [r3, #0]
+ 8000160:	4a10      	ldr	r2, [pc, #64]	@ (80001a4 <GPIO_INITCLK+0x58>)
+ 8000162:	f043 0304 	orr.w	r3, r3, #4
+ 8000166:	6013      	str	r3, [r2, #0]
+
+    else if(port == GPIOC)
+    {
+        APB2ENR |= (1 << 4);
+    }
+}
+ 8000168:	e014      	b.n	8000194 <GPIO_INITCLK+0x48>
+    else if(port == GPIOB)
+ 800016a:	687b      	ldr	r3, [r7, #4]
+ 800016c:	4a0e      	ldr	r2, [pc, #56]	@ (80001a8 <GPIO_INITCLK+0x5c>)
+ 800016e:	4293      	cmp	r3, r2
+ 8000170:	d106      	bne.n	8000180 <GPIO_INITCLK+0x34>
+        APB2ENR |= (1 << 3);
+ 8000172:	4b0c      	ldr	r3, [pc, #48]	@ (80001a4 <GPIO_INITCLK+0x58>)
+ 8000174:	681b      	ldr	r3, [r3, #0]
+ 8000176:	4a0b      	ldr	r2, [pc, #44]	@ (80001a4 <GPIO_INITCLK+0x58>)
+ 8000178:	f043 0308 	orr.w	r3, r3, #8
+ 800017c:	6013      	str	r3, [r2, #0]
+}
+ 800017e:	e009      	b.n	8000194 <GPIO_INITCLK+0x48>
+    else if(port == GPIOC)
+ 8000180:	687b      	ldr	r3, [r7, #4]
+ 8000182:	4a0a      	ldr	r2, [pc, #40]	@ (80001ac <GPIO_INITCLK+0x60>)
+ 8000184:	4293      	cmp	r3, r2
+ 8000186:	d105      	bne.n	8000194 <GPIO_INITCLK+0x48>
+        APB2ENR |= (1 << 4);
+ 8000188:	4b06      	ldr	r3, [pc, #24]	@ (80001a4 <GPIO_INITCLK+0x58>)
+ 800018a:	681b      	ldr	r3, [r3, #0]
+ 800018c:	4a05      	ldr	r2, [pc, #20]	@ (80001a4 <GPIO_INITCLK+0x58>)
+ 800018e:	f043 0310 	orr.w	r3, r3, #16
+ 8000192:	6013      	str	r3, [r2, #0]
+}
+ 8000194:	bf00      	nop
+ 8000196:	370c      	adds	r7, #12
+ 8000198:	46bd      	mov	sp, r7
+ 800019a:	bc80      	pop	{r7}
+ 800019c:	4770      	bx	lr
+ 800019e:	bf00      	nop
+ 80001a0:	40010800 	.word	0x40010800
+ 80001a4:	40021018 	.word	0x40021018
+ 80001a8:	40010c00 	.word	0x40010c00
+ 80001ac:	40011000 	.word	0x40011000
+
+080001b0 <GPIO_ModeConfig>:
+/*----------------------------------------------------------
+    Convert GPIO Mode
+----------------------------------------------------------*/
+
+static uint8_t GPIO_ModeConfig(GPIO_MODE mode)
+{
+ 80001b0:	b480      	push	{r7}
+ 80001b2:	b083      	sub	sp, #12
+ 80001b4:	af00      	add	r7, sp, #0
+ 80001b6:	4603      	mov	r3, r0
+ 80001b8:	71fb      	strb	r3, [r7, #7]
+    switch(mode)
+ 80001ba:	79fb      	ldrb	r3, [r7, #7]
+ 80001bc:	2b06      	cmp	r3, #6
+ 80001be:	d81f      	bhi.n	8000200 <GPIO_ModeConfig+0x50>
+ 80001c0:	a201      	add	r2, pc, #4	@ (adr r2, 80001c8 <GPIO_ModeConfig+0x18>)
+ 80001c2:	f852 f023 	ldr.w	pc, [r2, r3, lsl #2]
+ 80001c6:	bf00      	nop
+ 80001c8:	080001e5 	.word	0x080001e5
+ 80001cc:	080001e9 	.word	0x080001e9
+ 80001d0:	080001ed 	.word	0x080001ed
+ 80001d4:	080001f1 	.word	0x080001f1
+ 80001d8:	080001f5 	.word	0x080001f5
+ 80001dc:	080001f9 	.word	0x080001f9
+ 80001e0:	080001fd 	.word	0x080001fd
+    {
+        case GPIO_INPUT_ANALOG:
+            return 0x0;
+ 80001e4:	2300      	movs	r3, #0
+ 80001e6:	e00c      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        case GPIO_INPUT_FLOAT:
+            return 0x4;
+ 80001e8:	2304      	movs	r3, #4
+ 80001ea:	e00a      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        case GPIO_INPUT_PULL:
+            return 0x8;
+ 80001ec:	2308      	movs	r3, #8
+ 80001ee:	e008      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        case GPIO_OUTPUT_PP:
+            return 0x0;
+ 80001f0:	2300      	movs	r3, #0
+ 80001f2:	e006      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        case GPIO_OUTPUT_OD:
+            return 0x4;
+ 80001f4:	2304      	movs	r3, #4
+ 80001f6:	e004      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        case GPIO_OUTPUT_AF_PP:
+            return 0x8;
+ 80001f8:	2308      	movs	r3, #8
+ 80001fa:	e002      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        case GPIO_OUTPUT_AF_OD:
+            return 0xC;
+ 80001fc:	230c      	movs	r3, #12
+ 80001fe:	e000      	b.n	8000202 <GPIO_ModeConfig+0x52>
+
+        default:
+            return 0x0;
+ 8000200:	2300      	movs	r3, #0
+    }
+}
+ 8000202:	4618      	mov	r0, r3
+ 8000204:	370c      	adds	r7, #12
+ 8000206:	46bd      	mov	sp, r7
+ 8000208:	bc80      	pop	{r7}
+ 800020a:	4770      	bx	lr
+
+0800020c <GPIO_INIT>:
+/*----------------------------------------------------------
+    GPIO Initialization
+----------------------------------------------------------*/
+
+void GPIO_INIT(GPIO_CONFIG *config)
+{
+ 800020c:	b580      	push	{r7, lr}
+ 800020e:	b084      	sub	sp, #16
+ 8000210:	af00      	add	r7, sp, #0
+ 8000212:	6078      	str	r0, [r7, #4]
+    uint8_t pin = config->pin;
+ 8000214:	687b      	ldr	r3, [r7, #4]
+ 8000216:	791b      	ldrb	r3, [r3, #4]
+ 8000218:	73bb      	strb	r3, [r7, #14]
+
+    uint8_t config_bits;
+
+    GPIO_INITCLK(config->port);
+ 800021a:	687b      	ldr	r3, [r7, #4]
+ 800021c:	681b      	ldr	r3, [r3, #0]
+ 800021e:	4618      	mov	r0, r3
+ 8000220:	f7ff ff94 	bl	800014c <GPIO_INITCLK>
+
+    /* MODE bits */
+
+    if(config->mode >= GPIO_OUTPUT_PP)
+ 8000224:	687b      	ldr	r3, [r7, #4]
+ 8000226:	795b      	ldrb	r3, [r3, #5]
+ 8000228:	2b02      	cmp	r3, #2
+ 800022a:	d903      	bls.n	8000234 <GPIO_INIT+0x28>
+    {
+        config_bits = config->speed;
+ 800022c:	687b      	ldr	r3, [r7, #4]
+ 800022e:	799b      	ldrb	r3, [r3, #6]
+ 8000230:	73fb      	strb	r3, [r7, #15]
+ 8000232:	e001      	b.n	8000238 <GPIO_INIT+0x2c>
+    }
+    else
+    {
+        config_bits = 0;
+ 8000234:	2300      	movs	r3, #0
+ 8000236:	73fb      	strb	r3, [r7, #15]
+    }
+
+    /* Add CNF bits */
+
+    config_bits |= GPIO_ModeConfig(config->mode);
+ 8000238:	687b      	ldr	r3, [r7, #4]
+ 800023a:	795b      	ldrb	r3, [r3, #5]
+ 800023c:	4618      	mov	r0, r3
+ 800023e:	f7ff ffb7 	bl	80001b0 <GPIO_ModeConfig>
+ 8000242:	4603      	mov	r3, r0
+ 8000244:	461a      	mov	r2, r3
+ 8000246:	7bfb      	ldrb	r3, [r7, #15]
+ 8000248:	4313      	orrs	r3, r2
+ 800024a:	73fb      	strb	r3, [r7, #15]
+
+    /* Configure Register */
+
+    if(pin < 8)
+ 800024c:	7bbb      	ldrb	r3, [r7, #14]
+ 800024e:	2b07      	cmp	r3, #7
+ 8000250:	d81b      	bhi.n	800028a <GPIO_INIT+0x7e>
+    {
+        config->port->CRL &= ~(0xF << (pin * 4));
+ 8000252:	687b      	ldr	r3, [r7, #4]
+ 8000254:	681b      	ldr	r3, [r3, #0]
+ 8000256:	681a      	ldr	r2, [r3, #0]
+ 8000258:	7bbb      	ldrb	r3, [r7, #14]
+ 800025a:	009b      	lsls	r3, r3, #2
+ 800025c:	210f      	movs	r1, #15
+ 800025e:	fa01 f303 	lsl.w	r3, r1, r3
+ 8000262:	43db      	mvns	r3, r3
+ 8000264:	4619      	mov	r1, r3
+ 8000266:	687b      	ldr	r3, [r7, #4]
+ 8000268:	681b      	ldr	r3, [r3, #0]
+ 800026a:	400a      	ands	r2, r1
+ 800026c:	601a      	str	r2, [r3, #0]
+
+        config->port->CRL |= (config_bits << (pin * 4));
+ 800026e:	687b      	ldr	r3, [r7, #4]
+ 8000270:	681b      	ldr	r3, [r3, #0]
+ 8000272:	681a      	ldr	r2, [r3, #0]
+ 8000274:	7bf9      	ldrb	r1, [r7, #15]
+ 8000276:	7bbb      	ldrb	r3, [r7, #14]
+ 8000278:	009b      	lsls	r3, r3, #2
+ 800027a:	fa01 f303 	lsl.w	r3, r1, r3
+ 800027e:	4619      	mov	r1, r3
+ 8000280:	687b      	ldr	r3, [r7, #4]
+ 8000282:	681b      	ldr	r3, [r3, #0]
+ 8000284:	430a      	orrs	r2, r1
+ 8000286:	601a      	str	r2, [r3, #0]
+
+        config->port->CRH &= ~(0xF << (pin * 4));
+
+        config->port->CRH |= (config_bits << (pin * 4));
+    }
+}
+ 8000288:	e01d      	b.n	80002c6 <GPIO_INIT+0xba>
+        pin -= 8;
+ 800028a:	7bbb      	ldrb	r3, [r7, #14]
+ 800028c:	3b08      	subs	r3, #8
+ 800028e:	73bb      	strb	r3, [r7, #14]
+        config->port->CRH &= ~(0xF << (pin * 4));
+ 8000290:	687b      	ldr	r3, [r7, #4]
+ 8000292:	681b      	ldr	r3, [r3, #0]
+ 8000294:	685a      	ldr	r2, [r3, #4]
+ 8000296:	7bbb      	ldrb	r3, [r7, #14]
+ 8000298:	009b      	lsls	r3, r3, #2
+ 800029a:	210f      	movs	r1, #15
+ 800029c:	fa01 f303 	lsl.w	r3, r1, r3
+ 80002a0:	43db      	mvns	r3, r3
+ 80002a2:	4619      	mov	r1, r3
+ 80002a4:	687b      	ldr	r3, [r7, #4]
+ 80002a6:	681b      	ldr	r3, [r3, #0]
+ 80002a8:	400a      	ands	r2, r1
+ 80002aa:	605a      	str	r2, [r3, #4]
+        config->port->CRH |= (config_bits << (pin * 4));
+ 80002ac:	687b      	ldr	r3, [r7, #4]
+ 80002ae:	681b      	ldr	r3, [r3, #0]
+ 80002b0:	685a      	ldr	r2, [r3, #4]
+ 80002b2:	7bf9      	ldrb	r1, [r7, #15]
+ 80002b4:	7bbb      	ldrb	r3, [r7, #14]
+ 80002b6:	009b      	lsls	r3, r3, #2
+ 80002b8:	fa01 f303 	lsl.w	r3, r1, r3
+ 80002bc:	4619      	mov	r1, r3
+ 80002be:	687b      	ldr	r3, [r7, #4]
+ 80002c0:	681b      	ldr	r3, [r3, #0]
+ 80002c2:	430a      	orrs	r2, r1
+ 80002c4:	605a      	str	r2, [r3, #4]
+}
+ 80002c6:	bf00      	nop
+ 80002c8:	3710      	adds	r7, #16
+ 80002ca:	46bd      	mov	sp, r7
+ 80002cc:	bd80      	pop	{r7, pc}
+	...
+
+080002d0 <main>:
+int main(){
+ 80002d0:	b580      	push	{r7, lr}
+ 80002d2:	b08a      	sub	sp, #40	@ 0x28
+ 80002d4:	af00      	add	r7, sp, #0
+	GPIO_CONFIG led;
+    GPIO_TYPEDEF ex;
+	led.port  = GPIOC;
+ 80002d6:	4b09      	ldr	r3, [pc, #36]	@ (80002fc <main+0x2c>)
+ 80002d8:	623b      	str	r3, [r7, #32]
+	led.pin   = GPIO_PIN_13;
+ 80002da:	230d      	movs	r3, #13
+ 80002dc:	f887 3024 	strb.w	r3, [r7, #36]	@ 0x24
+	led.mode  = GPIO_OUTPUT_PP;
+ 80002e0:	2303      	movs	r3, #3
+ 80002e2:	f887 3025 	strb.w	r3, [r7, #37]	@ 0x25
+	led.speed = GPIO_SPEED_2MHz;
+ 80002e6:	2302      	movs	r3, #2
+ 80002e8:	f887 3026 	strb.w	r3, [r7, #38]	@ 0x26
+
+	GPIO_INIT(&led);
+ 80002ec:	f107 0320 	add.w	r3, r7, #32
+ 80002f0:	4618      	mov	r0, r3
+ 80002f2:	f7ff ff8b 	bl	800020c <GPIO_INIT>
+	while(1){
+ 80002f6:	bf00      	nop
+ 80002f8:	e7fd      	b.n	80002f6 <main+0x26>
+ 80002fa:	bf00      	nop
+ 80002fc:	40011000 	.word	0x40011000
+
+08000300 <NMI_Handler>:
+/******************************************************************************/
+/**
+  * @brief This function handles Non maskable interrupt.
+  */
+void NMI_Handler(void)
+{
+ 8000300:	b480      	push	{r7}
+ 8000302:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN NonMaskableInt_IRQn 0 */
+
+  /* USER CODE END NonMaskableInt_IRQn 0 */
+  /* USER CODE BEGIN NonMaskableInt_IRQn 1 */
+   while (1)
+ 8000304:	bf00      	nop
+ 8000306:	e7fd      	b.n	8000304 <NMI_Handler+0x4>
+
+08000308 <HardFault_Handler>:
+
+/**
+  * @brief This function handles Hard fault interrupt.
+  */
+void HardFault_Handler(void)
+{
+ 8000308:	b480      	push	{r7}
+ 800030a:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN HardFault_IRQn 0 */
+
+  /* USER CODE END HardFault_IRQn 0 */
+  while (1)
+ 800030c:	bf00      	nop
+ 800030e:	e7fd      	b.n	800030c <HardFault_Handler+0x4>
+
+08000310 <MemManage_Handler>:
+
+/**
+  * @brief This function handles Memory management fault.
+  */
+void MemManage_Handler(void)
+{
+ 8000310:	b480      	push	{r7}
+ 8000312:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN MemoryManagement_IRQn 0 */
+
+  /* USER CODE END MemoryManagement_IRQn 0 */
+  while (1)
+ 8000314:	bf00      	nop
+ 8000316:	e7fd      	b.n	8000314 <MemManage_Handler+0x4>
+
+08000318 <BusFault_Handler>:
+
+/**
+  * @brief This function handles Prefetch fault, memory access fault.
+  */
+void BusFault_Handler(void)
+{
+ 8000318:	b480      	push	{r7}
+ 800031a:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN BusFault_IRQn 0 */
+
+  /* USER CODE END BusFault_IRQn 0 */
+  while (1)
+ 800031c:	bf00      	nop
+ 800031e:	e7fd      	b.n	800031c <BusFault_Handler+0x4>
+
+08000320 <UsageFault_Handler>:
+
+/**
+  * @brief This function handles Undefined instruction or illegal state.
+  */
+void UsageFault_Handler(void)
+{
+ 8000320:	b480      	push	{r7}
+ 8000322:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN UsageFault_IRQn 0 */
+
+  /* USER CODE END UsageFault_IRQn 0 */
+  while (1)
+ 8000324:	bf00      	nop
+ 8000326:	e7fd      	b.n	8000324 <UsageFault_Handler+0x4>
+
+08000328 <SVC_Handler>:
+
+/**
+  * @brief This function handles System service call via SWI instruction.
+  */
+void SVC_Handler(void)
+{
+ 8000328:	b480      	push	{r7}
+ 800032a:	af00      	add	r7, sp, #0
+
+  /* USER CODE END SVCall_IRQn 0 */
+  /* USER CODE BEGIN SVCall_IRQn 1 */
+
+  /* USER CODE END SVCall_IRQn 1 */
+}
+ 800032c:	bf00      	nop
+ 800032e:	46bd      	mov	sp, r7
+ 8000330:	bc80      	pop	{r7}
+ 8000332:	4770      	bx	lr
+
+08000334 <DebugMon_Handler>:
+
+/**
+  * @brief This function handles Debug monitor.
+  */
+void DebugMon_Handler(void)
+{
+ 8000334:	b480      	push	{r7}
+ 8000336:	af00      	add	r7, sp, #0
+
+  /* USER CODE END DebugMonitor_IRQn 0 */
+  /* USER CODE BEGIN DebugMonitor_IRQn 1 */
+
+  /* USER CODE END DebugMonitor_IRQn 1 */
+}
+ 8000338:	bf00      	nop
+ 800033a:	46bd      	mov	sp, r7
+ 800033c:	bc80      	pop	{r7}
+ 800033e:	4770      	bx	lr
+
+08000340 <PendSV_Handler>:
+
+/**
+  * @brief This function handles Pendable request for system service.
+  */
+void PendSV_Handler(void)
+{
+ 8000340:	b480      	push	{r7}
+ 8000342:	af00      	add	r7, sp, #0
+
+  /* USER CODE END PendSV_IRQn 0 */
+  /* USER CODE BEGIN PendSV_IRQn 1 */
+
+  /* USER CODE END PendSV_IRQn 1 */
+}
+ 8000344:	bf00      	nop
+ 8000346:	46bd      	mov	sp, r7
+ 8000348:	bc80      	pop	{r7}
+ 800034a:	4770      	bx	lr
+
+0800034c <SysTick_Handler>:
+
+/**
+  * @brief This function handles System tick timer.
+  */
+void SysTick_Handler(void)
+{
+ 800034c:	b580      	push	{r7, lr}
+ 800034e:	af00      	add	r7, sp, #0
+  /* USER CODE BEGIN SysTick_IRQn 0 */
+
+  /* USER CODE END SysTick_IRQn 0 */
+  HAL_IncTick();
+ 8000350:	f000 f82e 	bl	80003b0 <HAL_IncTick>
+  /* USER CODE BEGIN SysTick_IRQn 1 */
+
+  /* USER CODE END SysTick_IRQn 1 */
+}
+ 8000354:	bf00      	nop
+ 8000356:	bd80      	pop	{r7, pc}
+
+08000358 <SystemInit>:
+  * @note   This function should be used only after reset.
+  * @param  None
+  * @retval None
+  */
+void SystemInit (void)
+{
+ 8000358:	b480      	push	{r7}
+ 800035a:	af00      	add	r7, sp, #0
+
+  /* Configure the Vector Table location -------------------------------------*/
+#if defined(USER_VECT_TAB_ADDRESS)
+  SCB->VTOR = VECT_TAB_BASE_ADDRESS | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal SRAM. */
+#endif /* USER_VECT_TAB_ADDRESS */
+}
+ 800035c:	bf00      	nop
+ 800035e:	46bd      	mov	sp, r7
+ 8000360:	bc80      	pop	{r7}
+ 8000362:	4770      	bx	lr
+
+08000364 <Reset_Handler>:
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+
+/* Call the clock system initialization function.*/
+    bl  SystemInit
+ 8000364:	f7ff fff8 	bl	8000358 <SystemInit>
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 8000368:	480b      	ldr	r0, [pc, #44]	@ (8000398 <LoopFillZerobss+0xe>)
+  ldr r1, =_edata
+ 800036a:	490c      	ldr	r1, [pc, #48]	@ (800039c <LoopFillZerobss+0x12>)
+  ldr r2, =_sidata
+ 800036c:	4a0c      	ldr	r2, [pc, #48]	@ (80003a0 <LoopFillZerobss+0x16>)
+  movs r3, #0
+ 800036e:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 8000370:	e002      	b.n	8000378 <LoopCopyDataInit>
+
+08000372 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 8000372:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000374:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 8000376:	3304      	adds	r3, #4
+
+08000378 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 8000378:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 800037a:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 800037c:	d3f9      	bcc.n	8000372 <CopyDataInit>
+  
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 800037e:	4a09      	ldr	r2, [pc, #36]	@ (80003a4 <LoopFillZerobss+0x1a>)
+  ldr r4, =_ebss
+ 8000380:	4c09      	ldr	r4, [pc, #36]	@ (80003a8 <LoopFillZerobss+0x1e>)
+  movs r3, #0
+ 8000382:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 8000384:	e001      	b.n	800038a <LoopFillZerobss>
+
+08000386 <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 8000386:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 8000388:	3204      	adds	r2, #4
+
+0800038a <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 800038a:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 800038c:	d3fb      	bcc.n	8000386 <FillZerobss>
+
+/* Call static constructors */
+    bl __libc_init_array
+ 800038e:	f000 f821 	bl	80003d4 <__libc_init_array>
+/* Call the application's entry point.*/
+  bl main
+ 8000392:	f7ff ff9d 	bl	80002d0 <main>
+  bx lr
+ 8000396:	4770      	bx	lr
+  ldr r0, =_sdata
+ 8000398:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 800039c:	20000004 	.word	0x20000004
+  ldr r2, =_sidata
+ 80003a0:	0800043c 	.word	0x0800043c
+  ldr r2, =_sbss
+ 80003a4:	20000004 	.word	0x20000004
+  ldr r4, =_ebss
+ 80003a8:	20000024 	.word	0x20000024
+
+080003ac <ADC1_2_IRQHandler>:
+ * @retval : None
+*/
+    .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 80003ac:	e7fe      	b.n	80003ac <ADC1_2_IRQHandler>
+	...
+
+080003b0 <HAL_IncTick>:
+  * @note This function is declared as __weak to be overwritten in case of other
+  *      implementations in user file.
+  * @retval None
+  */
+__weak void HAL_IncTick(void)
+{
+ 80003b0:	b480      	push	{r7}
+ 80003b2:	af00      	add	r7, sp, #0
+  uwTick += uwTickFreq;
+ 80003b4:	4b05      	ldr	r3, [pc, #20]	@ (80003cc <HAL_IncTick+0x1c>)
+ 80003b6:	781b      	ldrb	r3, [r3, #0]
+ 80003b8:	461a      	mov	r2, r3
+ 80003ba:	4b05      	ldr	r3, [pc, #20]	@ (80003d0 <HAL_IncTick+0x20>)
+ 80003bc:	681b      	ldr	r3, [r3, #0]
+ 80003be:	4413      	add	r3, r2
+ 80003c0:	4a03      	ldr	r2, [pc, #12]	@ (80003d0 <HAL_IncTick+0x20>)
+ 80003c2:	6013      	str	r3, [r2, #0]
+}
+ 80003c4:	bf00      	nop
+ 80003c6:	46bd      	mov	sp, r7
+ 80003c8:	bc80      	pop	{r7}
+ 80003ca:	4770      	bx	lr
+ 80003cc:	20000000 	.word	0x20000000
+ 80003d0:	20000020 	.word	0x20000020
+
+080003d4 <__libc_init_array>:
+ 80003d4:	b570      	push	{r4, r5, r6, lr}
+ 80003d6:	2600      	movs	r6, #0
+ 80003d8:	4d0c      	ldr	r5, [pc, #48]	@ (800040c <__libc_init_array+0x38>)
+ 80003da:	4c0d      	ldr	r4, [pc, #52]	@ (8000410 <__libc_init_array+0x3c>)
+ 80003dc:	1b64      	subs	r4, r4, r5
+ 80003de:	10a4      	asrs	r4, r4, #2
+ 80003e0:	42a6      	cmp	r6, r4
+ 80003e2:	d109      	bne.n	80003f8 <__libc_init_array+0x24>
+ 80003e4:	f000 f81a 	bl	800041c <_init>
+ 80003e8:	2600      	movs	r6, #0
+ 80003ea:	4d0a      	ldr	r5, [pc, #40]	@ (8000414 <__libc_init_array+0x40>)
+ 80003ec:	4c0a      	ldr	r4, [pc, #40]	@ (8000418 <__libc_init_array+0x44>)
+ 80003ee:	1b64      	subs	r4, r4, r5
+ 80003f0:	10a4      	asrs	r4, r4, #2
+ 80003f2:	42a6      	cmp	r6, r4
+ 80003f4:	d105      	bne.n	8000402 <__libc_init_array+0x2e>
+ 80003f6:	bd70      	pop	{r4, r5, r6, pc}
+ 80003f8:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80003fc:	4798      	blx	r3
+ 80003fe:	3601      	adds	r6, #1
+ 8000400:	e7ee      	b.n	80003e0 <__libc_init_array+0xc>
+ 8000402:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000406:	4798      	blx	r3
+ 8000408:	3601      	adds	r6, #1
+ 800040a:	e7f2      	b.n	80003f2 <__libc_init_array+0x1e>
+ 800040c:	08000434 	.word	0x08000434
+ 8000410:	08000434 	.word	0x08000434
+ 8000414:	08000434 	.word	0x08000434
+ 8000418:	08000438 	.word	0x08000438
+
+0800041c <_init>:
+ 800041c:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800041e:	bf00      	nop
+ 8000420:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000422:	bc08      	pop	{r3}
+ 8000424:	469e      	mov	lr, r3
+ 8000426:	4770      	bx	lr
+
+08000428 <_fini>:
+ 8000428:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800042a:	bf00      	nop
+ 800042c:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 800042e:	bc08      	pop	{r3}
+ 8000430:	469e      	mov	lr, r3
+ 8000432:	4770      	bx	lr
