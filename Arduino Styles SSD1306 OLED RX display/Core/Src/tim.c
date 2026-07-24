@@ -59,7 +59,7 @@ void TIM_Start(uint32_t ms, TIM_Callback callback)
     TIM2->CNT = 0;
 
     /* 1ms = 10 counts */
-    TIM2->ARR = ms - 1;
+    TIM2->ARR = (ms * 10) - 1;
 
     /* Load ARR */
     TIM2->EGR = TIM_EGR_UG;

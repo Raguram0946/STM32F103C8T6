@@ -1,3 +1,5 @@
+#include "gpio.h"
+#include "spi.h"
 #include "ssd1306.h"
 #include "button.h"
 #include "menu.h"
@@ -6,13 +8,20 @@
 
 int main(void)
 {
+    /* Hardware Initialization */
+    GPIO_Init();
+    SPI_Init();
     OLED_Init();
+    TIM_Init();
+    /* Clear OLED */
+    OLED_BufferClear();
+    OLED_Update();
 
+    /* Button/Menu Initialization */
     Button_Init();
-
     Menu_Init();
 
-    /* ---------- Menu ---------- */
+    /* ================= Menu ================= */
 
     while(1)
     {
@@ -34,13 +43,14 @@ int main(void)
         }
     }
 
-    /* ---------- UART ---------- */
+    /* ================= UART ================= */
 
     USART1_Init(Menu_GetBaud());
 
-    oled_clear();
+    OLED_BufferClear();
+    OLED_Update();
 
-    /* ---------- Terminal ---------- */
+    /* ================= Terminal ================= */
 
     terminal_init();
 

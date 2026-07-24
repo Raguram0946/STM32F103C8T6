@@ -59,6 +59,9 @@ void OLED_Data(uint8_t data){
 }
 void OLED_Init(void)
 {
+	GPIO_SET(OLED_CS);
+	GPIO_SET(OLED_RST);
+	GPIO_CLEAR(OLED_DC);
     // Hardware Reset
     GPIO_CLEAR(OLED_RST);
 

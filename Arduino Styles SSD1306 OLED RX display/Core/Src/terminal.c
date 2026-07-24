@@ -12,29 +12,67 @@ static uint8_t cursor_x =0;
 static uint8_t cursor_y =0;
 
 
-void terminal_init(){
-	for(uint8_t row = 0 ;row<terminal_row;row++){
-		for(uint8_t col=0;col<terminal_col;col++){
-			terminal_buffer[row][col]=' ';
-		}
-		terminal_buffer[row][terminal_col]='\0';
-	}
-	cursor_x =0;
-	cursor_y =0;
-}
-void terminal_putchar(char c){
+void terminal_init(void)
+{
+    for(uint8_t row = 0; row < terminal_row; row++)
+    {
+        for(uint8_t col = 0; col < terminal_col; col++)
+        {
+            terminal_buffer[row][col] = ' ';
+        }
 
-	terminal_buffer[cursor_x][cursor_y]=c;
-	cursor_x++;
-	if(cursor_y>=terminal_col){
-		cursor_x=0;
-		cursor_y++;
-	}
-	if(c=='\n'){
-		cursor_x=0;
-		cursor_y++;
-		return;
-	}
+        terminal_buffer[row][terminal_col] = '\0';
+    }
+
+    cursor_x = 0;
+    cursor_y = 0;
+
+    /* Debug message */
+    terminal_putchar('T');
+    terminal_putchar('E');
+    terminal_putchar('R');
+    terminal_putchar('M');
+    terminal_putchar('I');
+    terminal_putchar('N');
+    terminal_putchar('A');
+    terminal_putchar('L');
+    terminal_putchar(' ');
+    terminal_putchar('O');
+    terminal_putchar('N');
+}
+
+void terminal_putchar(char c)
+{
+    /* Handle newline first */
+    if(c == '\n')
+    {
+        cursor_x = 0;
+        cursor_y++;
+
+        if(cursor_y >= terminal_row)
+        {
+            terminal_scroll();
+        }
+
+        return;
+    }
+
+    /* Store character */
+    terminal_buffer[cursor_y][cursor_x] = c;
+
+    cursor_x++;
+
+    /* Next line if end of row */
+    if(cursor_x >= terminal_col)
+    {
+        cursor_x = 0;
+        cursor_y++;
+
+        if(cursor_y >= terminal_row)
+        {
+            terminal_scroll();
+        }
+    }
 }
 void terminal_scroll(){
 
