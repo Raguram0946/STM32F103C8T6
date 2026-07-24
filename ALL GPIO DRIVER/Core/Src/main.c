@@ -202,16 +202,40 @@ void GPIO_INIT(GPIO_CONFIG *config)
         config->port->CRH |= (config_bits << (pin * 4));
     }
 }
-int main(){
-	GPIO_CONFIG led;
-	led.port  = GPIOC;
-	led.pin   = GPIO_PIN_13;
-	led.mode  = GPIO_OUTPUT_PP;
-	led.speed = GPIO_SPEED_2MHz;
-
-	GPIO_INIT(&led);
-	while(1){
-
+void GPIO_WRITEPIN(GPIO_TYPEDEF *port,uint8_t state,uint8_t pin){
+	if(state){
+		port->BSRR = (1<<pin);
 	}
-	return 0;
+	else{
+		port->BRR = (1<<pin);
+	}
+}
+void GPIO_WritePort(GPIO_TYPEDEF *port, uint16_t value)
+{
+    port->ODR = value;
+}
+
+uint16_t GPIO_ReadPort(GPIO_TYPEDEF *port)
+{
+    return (uint16_t)port->IDR;
+}
+int main(void)
+{
+    GPIO_CONFIG gpio;
+
+    gpio.port  = GPIOA;
+    gpio.mode  = GPIO_OUTPUT_PP;
+    gpio.speed = GPIO_SPEED_2MHz;
+
+    for(uint8_t i = 0; i < 16; i++)
+    {
+        gpio.pin = i;
+        GPIO_INIT(&gpio);
+    }
+
+    GPIO_WritePort(GPIOA, 0xAAAA);
+
+    while(1)
+    {
+    }
 }
