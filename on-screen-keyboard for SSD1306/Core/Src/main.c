@@ -1,6 +1,8 @@
 #include <stdint.h>
 #include <button.h>
 #include <tim.h>
+#include<uart.h>
+#include<ringbuf.h>
 /*----------------------------------------------------------
     GPIO Register Structure
 ----------------------------------------------------------*/
@@ -721,43 +723,181 @@ void keyboard_down(void)
         cursor_row = 0;
     keyboardscreen();
 }
+
+static char *menu[]={
+		"UART",
+		"SPI",
+		"I2C"
+};
+uint8_t menucursor=0;
+static uint8_t menucount =3;
+void menudraw(void)
+{
+    OLED_CLEAR();
+
+    /* Title */
+    OLED_DRAWSTR(25, 0, "MAIN MENU", 1);
+
+    /* Menu Items */
+    for(uint8_t i = 0; i < menucount; i++)
+    {
+        if(i == menucursor)
+            OLED_DRAWCHAR(0, 16 + (i * 20), '>', 1);
+        else
+            OLED_DRAWCHAR(0, 16 + (i * 20), ' ', 1);
+
+        OLED_DRAWSTR(10, 16 + (i * 20), menu[i], 1);
+    }
+
+    OLED_UPDATE();
+}
+void menuup(void)
+{
+    if(menucursor == 0)
+        menucursor = menucount - 1;
+    else
+        menucursor--;
+}
+
+void menudown(void)
+{
+    if(menucursor == menucount - 1)
+        menucursor = 0;
+    else
+        menucursor++;
+}
+static char *uartpart[]={
+	  "UART TX",
+	  "UART RX"
+};
+uint8_t uartcount = 2;
+uint8_t uartcursor=0;
+typedef enum
+{
+    SCREEN_MAIN,
+    SCREEN_UART,
+    SCREEN_KEYBOARD
+} SCREEN;
+
+SCREEN CurrentScreen = SCREEN_MAIN;
+void uart_menu(){
+	OLED_CLEAR();
+	OLED_DRAWSTR(25,0,"UART MENU",1);
+	for(uint8_t i=0;i<uartcount;i++){
+		if(i==uartcursor){
+			OLED_DRAWCHAR(0,16+(i*20),'>',1);
+		}
+		else{
+			OLED_DRAWCHAR(0,16+(i*20),' ',1);
+		}
+		OLED_DRAWSTR(10,16+(i*20),uartpart[i],1);
+	}
+	 OLED_UPDATE();
+}
+void uartup(){
+	if(uartcursor==0)
+		uartcursor=uartcount-1;
+	else
+		uartcursor--;
+}
+void uartdown(){
+	if(uartcursor==0)
+		uartcursor=uartcount-1;
+	else
+		uartcursor++;
+}
 int main(void)
 {
-    /* Hardware Initialization */
     SPI_INIT();
     OLED_INIT();
 
-    /* Button Initialization */
-    Button_Init();
     TIM_Init();
-    /* Keyboard Initialization */
-    keyboard_init();
+    Button_Init();
 
-    /* Draw Initial Screen */
-    keyboardscreen();
+    menudraw();
+    while(1)
+    {
+        switch(CurrentScreen)
+        {
+            case SCREEN_MAIN:
 
+                if(Button_GetEvent(BUTTON_UP))
+                {
+                    menuup();
+                    menudraw();
+                }
 
-           /* Move Up */
-    	while(1)
-    	{
-    	    /* Move Up */
-    	    if(Button_GetEvent(BUTTON_UP) == BUTTON_EVENT_PRESS)
-    	    {
-    	        keyboard_up();
-    	    }
+                if(Button_GetEvent(BUTTON_DOWN))
+                {
+                    menudown();
+                    menudraw();
+                }
 
-    	    /* Move Down */
-    	    if(Button_GetEvent(BUTTON_DOWN) == BUTTON_EVENT_PRESS)
-    	    {
-    	        keyboard_down();
-    	    }
+                if(Button_GetEvent(BUTTON_OK))
+                {
+                    CurrentScreen = SCREEN_UART;
+                    uart_menu();
+                }
 
-    	    /* OK Button */
-    	    if(Button_GetEvent(BUTTON_OK) == BUTTON_EVENT_PRESS)
-    	    {
-    	        keyboard_select();      // Add selected key to text
-    	        keyboard_nextcolumn();  // Move cursor right (temporary testing)
-    	    }
-    	}
+                break;
+
+            case SCREEN_UART:
+
+                if(Button_GetEvent(BUTTON_UP))
+                {
+                    uartup();
+                    uart_menu();
+                }
+
+                if(Button_GetEvent(BUTTON_DOWN))
+                {
+                    uartdown();
+                    uart_menu();
+                }
+
+                if(Button_GetEvent(BUTTON_OK))
+                {
+                    keyboard_init();
+                    keyboardscreen();
+
+                    CurrentScreen = SCREEN_KEYBOARD;
+                }
+
+                if(Button_GetEvent(BUTTON_LEFT))
+                {
+                    CurrentScreen = SCREEN_MAIN;
+                    menudraw();
+                }
+
+                break;
+
+            case SCREEN_KEYBOARD:
+
+                if(Button_GetEvent(BUTTON_UP))
+                    keyboard_up();
+
+                if(Button_GetEvent(BUTTON_DOWN))
+                    keyboard_down();
+
+                if(Button_GetEvent(BUTTON_LEFT))
+                    keyboard_left();
+
+                if(Button_GetEvent(BUTTON_RIGHT))
+                    keyboard_right();
+
+                if(Button_GetEvent(BUTTON_OK))
+                    keyboard_select();
+
+                /* Exit keyboard */
+
+                if(Button_GetEvent(BUTTON_LEFT))
+                {
+                    CurrentScreen = SCREEN_UART;
+                    uart_menu();
+                }
+
+                break;
+        }
+    }
 }
 

@@ -9,13 +9,15 @@
 =============================*/
 typedef enum
 {
-    BUTTON_UP = 0,
+    BUTTON_OK = 0,
     BUTTON_DOWN,
-    BUTTON_OK,
+    BUTTON_UP,
+    BUTTON_LEFT,
+    BUTTON_RIGHT,
 
     BUTTON_COUNT
 
-}BUTTON_t;
+} BUTTON_t;
 
 /*=============================
     Events
