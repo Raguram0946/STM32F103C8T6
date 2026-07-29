@@ -34,10 +34,8 @@
 ../Core/Src/main.c:700:6:keyboard_right	2
 ../Core/Src/main.c:709:6:keyboard_up	2
 ../Core/Src/main.c:718:6:keyboard_down	2
-../Core/Src/main.c:734:6:menudraw	3
-../Core/Src/main.c:754:6:menuup	2
-../Core/Src/main.c:762:6:menudown	2
-../Core/Src/main.c:783:6:uart_menu	3
-../Core/Src/main.c:797:6:uartup	2
-../Core/Src/main.c:803:6:uartdown	2
-../Core/Src/main.c:809:5:main	18
+../Core/Src/main.c:726:6:all_init	1
+../Core/Src/main.c:744:6:menu_draw	3
+../Core/Src/main.c:766:6:menu_up	2
+../Core/Src/main.c:773:6:menu_down	2
+../Core/Src/main.c:809:5:main	11

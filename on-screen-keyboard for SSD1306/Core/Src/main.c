@@ -567,7 +567,7 @@ static char keyboard[4][10]={
 	    {'A','B','C','D','E','F','G','H','I','J'},
 	    {'K','L','M','N','O','P','Q','R','S','T'},
 	    {'U','V','W','X','Y','Z','0','1','2','3'},
-	    {'4','5','6','7','8','9','>','s','_','.'}
+	    {'4','5','6','7','8','9','>','y','e','.'}
 };
 void keyboard_init(void){
 	cursor_row=0;
@@ -663,11 +663,11 @@ void keyboard_select(void)
     {
         keyboard_backspace();
     }
-    else if(ch == 's')
+    else if(ch == 'y')
     {
         keyboard_addchar(' ');
     }
-    else if(ch == '_')
+    else if(ch == 'e')
     {
         /* Finished typing */
         return;
@@ -723,181 +723,144 @@ void keyboard_down(void)
         cursor_row = 0;
     keyboardscreen();
 }
-
-static char *menu[]={
+void all_init(){
+	SPI_INIT();
+	OLED_INIT();
+	TIM_Init();
+	Button_Init();
+}
+const char *menu_main[]={
 		"UART",
 		"SPI",
 		"I2C"
 };
-uint8_t menucursor=0;
-static uint8_t menucount =3;
-void menudraw(void)
-{
-    OLED_CLEAR();
+typedef struct{
+	 const char **item;
+	  uint8_t count;
+	  uint8_t cursor;
+	  char *title;
+}menu;
 
-    /* Title */
-    OLED_DRAWSTR(25, 0, "MAIN MENU", 1);
-
-    /* Menu Items */
-    for(uint8_t i = 0; i < menucount; i++)
-    {
-        if(i == menucursor)
-            OLED_DRAWCHAR(0, 16 + (i * 20), '>', 1);
-        else
-            OLED_DRAWCHAR(0, 16 + (i * 20), ' ', 1);
-
-        OLED_DRAWSTR(10, 16 + (i * 20), menu[i], 1);
-    }
-
-    OLED_UPDATE();
-}
-void menuup(void)
-{
-    if(menucursor == 0)
-        menucursor = menucount - 1;
-    else
-        menucursor--;
-}
-
-void menudown(void)
-{
-    if(menucursor == menucount - 1)
-        menucursor = 0;
-    else
-        menucursor++;
-}
-static char *uartpart[]={
-	  "UART TX",
-	  "UART RX"
-};
-uint8_t uartcount = 2;
-uint8_t uartcursor=0;
-typedef enum
-{
-    SCREEN_MAIN,
-    SCREEN_UART,
-    SCREEN_KEYBOARD
-} SCREEN;
-
-SCREEN CurrentScreen = SCREEN_MAIN;
-void uart_menu(){
+void menu_draw(menu *m){
 	OLED_CLEAR();
-	OLED_DRAWSTR(25,0,"UART MENU",1);
-	for(uint8_t i=0;i<uartcount;i++){
-		if(i==uartcursor){
-			OLED_DRAWCHAR(0,16+(i*20),'>',1);
+	OLED_DRAWSTR(30,0,m->title,1);
+	OLED_DRAWSTR(0,5,"----------------------------",1);
+	for(uint8_t i=0;i< m->count;i++){
+		if(i==m->cursor){
+			OLED_DRAWCHAR(0,12+(i*20),'>',1);
 		}
-		else{
-			OLED_DRAWCHAR(0,16+(i*20),' ',1);
-		}
-		OLED_DRAWSTR(10,16+(i*20),uartpart[i],1);
+		OLED_DRAWSTR(10,12+(i*20),m->item[i],1);
 	}
-	 OLED_UPDATE();
+	OLED_UPDATE();
 }
-void uartup(){
-	if(uartcursor==0)
-		uartcursor=uartcount-1;
+#include<button.h>
+
+typedef enum{
+	MAIN_CURSOR=0,
+	UART_CURSOR,
+	UART_TX_CURSOR,
+	UART_RX_CURSOR,
+	spi_cursor,
+	i2c_cursor
+}global_cursor;
+void menu_up(menu *m){
+	if(m->cursor==0){
+		m->cursor=m->count-1;
+	}
 	else
-		uartcursor--;
+		m->cursor--;
 }
-void uartdown(){
-	if(uartcursor==0)
-		uartcursor=uartcount-1;
+void menu_down(menu *m){
+	if(m->cursor==m->count-1){
+		m->cursor=0;
+	}
 	else
-		uartcursor++;
+	   m->cursor++;
 }
-int main(void)
-{
-    SPI_INIT();
-    OLED_INIT();
+menu MAIN={
+		 .item=menu_main,
+		 .count=3,
+		 .cursor=0,
+		 .title="MAIN MENU"
+	};
+const char *uart_menu[]={
+	"UART-TX?",
+	"UART-RX?"
+};
+menu UART={
+		.item=uart_menu,
+		.count=2,
+		.cursor=0,
+		.title="UART MENU"
+};
+menu UART_TX={
+	NULL,
+	0,
+	0,
+	"TRANSMITTING"
+};
+menu UART_RX={
+		NULL,
+		0,
+		0,
+	"RECEIVING"
+};
+static menu *currentmenu=&MAIN;
+int main(){
+	all_init();
 
-    TIM_Init();
-    Button_Init();
+   menu_draw(&MAIN);
+   while(1)
+   {
+       if(Button_GetEvent(BUTTON_UP))
+       {
 
-    menudraw();
-    while(1)
-    {
-        switch(CurrentScreen)
-        {
-            case SCREEN_MAIN:
+           menu_up(currentmenu);
+           menu_draw(currentmenu);
+       }
 
-                if(Button_GetEvent(BUTTON_UP))
-                {
-                    menuup();
-                    menudraw();
+       if(Button_GetEvent(BUTTON_DOWN))
+       {
+           menu_down(currentmenu);
+           menu_draw(currentmenu);
+       }
+
+       if(Button_GetEvent(BUTTON_OK))
+       {
+           if(currentmenu == &MAIN)
+           {
+        	   DELAY(1000);
+               switch(currentmenu->cursor)
+               {
+                   case 0:
+                       currentmenu = &UART;
+                       break;
+
+                   case 1:
+                       //currentmenu = &SPI;
+                       break;
+
+                   case 2:
+                       //currentmenu = &I2C;
+                       break;
                 }
+              }
+               else if(currentmenu==&UART){
+            	   DELAY(1000);
+            	   switch(currentmenu->cursor){
+            	   case 0:
+            		   currentmenu = &UART_TX;
+            		   break;
+            	   case 1:
+            		   currentmenu=&UART_RX;
+					   break;
+            	   }
+               }
+               menu_draw(currentmenu);
 
-                if(Button_GetEvent(BUTTON_DOWN))
-                {
-                    menudown();
-                    menudraw();
-                }
+       }
+   }
 
-                if(Button_GetEvent(BUTTON_OK))
-                {
-                    CurrentScreen = SCREEN_UART;
-                    uart_menu();
-                }
 
-                break;
 
-            case SCREEN_UART:
-
-                if(Button_GetEvent(BUTTON_UP))
-                {
-                    uartup();
-                    uart_menu();
-                }
-
-                if(Button_GetEvent(BUTTON_DOWN))
-                {
-                    uartdown();
-                    uart_menu();
-                }
-
-                if(Button_GetEvent(BUTTON_OK))
-                {
-                    keyboard_init();
-                    keyboardscreen();
-
-                    CurrentScreen = SCREEN_KEYBOARD;
-                }
-
-                if(Button_GetEvent(BUTTON_LEFT))
-                {
-                    CurrentScreen = SCREEN_MAIN;
-                    menudraw();
-                }
-
-                break;
-
-            case SCREEN_KEYBOARD:
-
-                if(Button_GetEvent(BUTTON_UP))
-                    keyboard_up();
-
-                if(Button_GetEvent(BUTTON_DOWN))
-                    keyboard_down();
-
-                if(Button_GetEvent(BUTTON_LEFT))
-                    keyboard_left();
-
-                if(Button_GetEvent(BUTTON_RIGHT))
-                    keyboard_right();
-
-                if(Button_GetEvent(BUTTON_OK))
-                    keyboard_select();
-
-                /* Exit keyboard */
-
-                if(Button_GetEvent(BUTTON_LEFT))
-                {
-                    CurrentScreen = SCREEN_UART;
-                    uart_menu();
-                }
-
-                break;
-        }
-    }
 }
-
