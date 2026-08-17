@@ -247,6 +247,15 @@ static void UartTerm_PollRx(void)
 {
     uint8_t got_data = 0;
 
+    /* SCREEN_UART_RECEIVE owns the ring buffer itself via
+       terminal_task() - don't also drain it here, or the two
+       consumers race for the same bytes and each one looks
+       like it's randomly missing data. */
+    if(current_screen == SCREEN_UART_RECEIVE)
+    {
+        return;
+    }
+
     while(UART_Available())
     {
         UartTerm_AppendChar((char)UART_Read());
@@ -289,10 +298,10 @@ static void UartReceive_HandleInput(void)
     terminal_render();
     OLED_UPDATE();
 
-   /* if(btn_ok())
+    if(btn_ok())
     {
         MainMenu_Enter();
-    }*/
+    }
 }
 
 static void Goto_UardReceive(void)
