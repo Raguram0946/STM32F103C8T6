@@ -1,0 +1,5 @@
+../Core/Src/terminal.c:23:6:terminal_init	16	static
+../Core/Src/terminal.c:52:6:terminal_putchar	16	static
+../Core/Src/terminal.c:85:6:terminal_scroll	24	static
+../Core/Src/terminal.c:108:6:terminal_render	16	static
+../Core/Src/terminal.c:117:6:terminal_task	16	static
